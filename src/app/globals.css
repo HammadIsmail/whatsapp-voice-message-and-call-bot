@@ -1,26 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f4f0e8;
+  --foreground: #16261f;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-noto-urdu), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+* { box-sizing: border-box; }
+html { background: var(--background); }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: Arial, Helvetica, sans-serif; }
+button, textarea { font: inherit; }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+.ambient { position: fixed; border-radius: 999px; filter: blur(4px); pointer-events: none; }
+.ambient-one { width: 34rem; height: 34rem; right: -13rem; top: -15rem; background: radial-gradient(circle, rgba(111,173,139,.28), transparent 68%); }
+.ambient-two { width: 28rem; height: 28rem; left: -14rem; bottom: -14rem; background: radial-gradient(circle, rgba(235,193,80,.2), transparent 68%); }
+.studio-card { position: relative; }
+.studio-card::before { content: ""; position: absolute; inset: 1rem auto auto -2.5rem; z-index: -1; width: 5rem; height: 5rem; border: 1px solid rgba(52,114,90,.18); border-radius: 999px; }
+.sound-mark { letter-spacing: -7px; transform: translateX(-2px); font-weight: 900; }
+.voice-bars { display: flex; align-items: center; gap: 3px; height: 18px; }
+.voice-bars i { display: block; width: 2px; height: 8px; border-radius: 9px; background: currentColor; }
+.voice-bars i:nth-child(2), .voice-bars i:nth-child(4) { height: 15px; }
+.voice-bars.active i { animation: pulse .65s ease-in-out infinite alternate; }
+.voice-bars.active i:nth-child(2) { animation-delay: -.35s; }
+.voice-bars.active i:nth-child(3) { animation-delay: -.15s; }
+.voice-bars.active i:nth-child(4) { animation-delay: -.5s; }
+.voice-grid { scrollbar-width: thin; scrollbar-color: rgba(52,114,90,.35) transparent; }
+.voice-grid::-webkit-scrollbar { width: 6px; }
+.voice-grid::-webkit-scrollbar-thumb { background: rgba(52,114,90,.35); border-radius: 99px; }
+.voice-card { min-height: 94px; }
+@keyframes pulse { to { height: 3px; opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .voice-bars.active i { animation: none; } }

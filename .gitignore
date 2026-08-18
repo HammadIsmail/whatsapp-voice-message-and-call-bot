@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local inbox data (may contain customer information)
+/data/messages.json
+/dev-server.log
+/dev-server-error.log

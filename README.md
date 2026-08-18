@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Awaaz — WhatsApp voice operations
 
-## Getting Started
+A mobile-first Next.js 16 application for managing WhatsApp conversations, AI-assisted Urdu replies, automatic voice responses, and incoming voice-note transcription.
 
-First, run the development server:
+## Product areas
+
+- `/chats` — conversation inbox, transcripts, AI drafts, playback, and manual voice replies.
+- `/settings` — Auto Reply, default Uplift voice, cached voice previews, and AI configuration.
+- `/` redirects to the chat inbox.
+
+Desktop uses a persistent sidebar and split chat workspace. Mobile uses focused list/conversation screens and bottom navigation.
+
+## Environment
+
+```env
+DATABASE_URL=
+
+OPENAI_API_KEY=
+OPENAI_MODEL=gpt-5.6-luna
+
+WHATSAPP_TOKEN=
+PHONE_NUMBER_ID=
+VERIFY_TOKEN=
+
+UPLIFT_API_KEY=
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+```
+
+All values are server-only and must not use the `NEXT_PUBLIC_` prefix.
+
+## Run
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Meta webhook
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Callback: `https://YOUR-PUBLIC-DOMAIN/api/whatsapp/webhook`
+- Verify token: the exact `VERIFY_TOKEN` value
+- Subscription: `messages`
 
-## Learn More
+## Incoming voice notes
 
-To learn more about Next.js, take a look at the following resources:
+For an audio webhook, the server stores a placeholder message, downloads the protected media from Meta, transcribes it with `gpt-4o-mini-transcribe`, uploads the audio to Cloudinary, and updates the PostgreSQL message with both transcript and playback URL. Auto Reply runs only after transcription is complete.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Voice preview caching
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Pressing Play for a voice checks the `voice_previews` table first. If missing, one short Uplift sample is generated, uploaded to Cloudinary, and stored in PostgreSQL. Every later play uses the stored URL and does not call Uplift again.
 
-## Deploy on Vercel
+## PostgreSQL schema
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The application creates and maintains:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `messages` — inbound/outbound conversation history, transcripts, audio URLs, and delivery state.
+- `app_settings` — persistent Auto Reply and default voice selection.
+- `voice_previews` — one cached Cloudinary preview URL per Uplift voice ID.
+
+For production, add dashboard authentication, structured background jobs, rate limiting, observability, and database migrations managed outside request handling.
